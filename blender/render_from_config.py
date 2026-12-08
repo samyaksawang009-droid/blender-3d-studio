@@ -8,7 +8,7 @@ and X-ray materials in EEVEE Next, and burns ASS subtitles + telemetry HUD +
 optional voiceover audio into `out/final_blender_video.mp4`.
 
 Usage (headless):
-    xvfb-run -a ./blender/blender -b -P blender/render_from_config.py
+    LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.5 xvfb-run -a blender -b -P blender/render_from_config.py
 """
 
 from __future__ import annotations
@@ -319,6 +319,84 @@ def download_asset(url: str, cache_dir: str, ext_hint: str = ".glb", retries: in
     return None
 
 
+def configure_cpu_eevee_and_ffmpeg(
+    scene: Any,
+    width: int,
+    height: int,
+    fps: int,
+    frame_end: int,
+    raw_video_path: str,
+) -> None:
+    """
+    Configure Blender 4.2 EEVEE Next for fast CPU software-OpenGL rendering
+    and direct-to-MP4 H.264 output without intermediate PNG sequences.
+    """
+    try:
+        scene.render.engine = "BLENDER_EEVEE_NEXT"
+    except Exception:
+        scene.render.engine = "BLENDER_EEVEE"
+
+    # Disable expensive CPU bottlenecks while keeping crisp lighting & shadows
+    if hasattr(scene.render, "use_motion_blur"):
+        scene.render.use_motion_blur = False
+
+    if hasattr(scene, "eevee"):
+        eevee = scene.eevee
+        if hasattr(eevee, "use_raytracing"):
+            eevee.use_raytracing = False
+        if hasattr(eevee, "taa_render_samples"):
+            eevee.taa_render_samples = 12
+        if hasattr(eevee, "use_volumetric_shadows"):
+            eevee.use_volumetric_shadows = False
+        if hasattr(eevee, "use_volumetric_lights"):
+            eevee.use_volumetric_lights = False
+        if hasattr(eevee, "use_shadows"):
+            eevee.use_shadows = True
+        if hasattr(eevee, "shadow_ray_count"):
+            eevee.shadow_ray_count = 1
+        if hasattr(eevee, "shadow_step_count"):
+            eevee.shadow_step_count = 4
+        if hasattr(eevee, "shadow_resolution_scale"):
+            eevee.shadow_resolution_scale = 0.5
+        if hasattr(eevee, "gi_diffuse_bounces"):
+            eevee.gi_diffuse_bounces = 0
+
+    scene.render.resolution_x = width
+    scene.render.resolution_y = height
+    scene.render.resolution_percentage = 100
+    scene.render.fps = fps
+    scene.frame_start = 1
+    scene.frame_end = frame_end
+
+    # Direct-to-MP4 H.264 output (avoids writing 450 separate PNGs to disk)
+    scene.render.filepath = raw_video_path
+    scene.render.image_settings.file_format = "FFMPEG"
+    scene.render.ffmpeg.format = "MPEG4"
+    scene.render.ffmpeg.codec = "H264"
+    scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
+    scene.render.ffmpeg.ffmpeg_preset = "FAST"
+    if hasattr(scene.render.ffmpeg, "gopsize"):
+        scene.render.ffmpeg.gopsize = max(1, int(fps))
+    scene.render.ffmpeg.audio_codec = "NONE"
+
+
+def should_log_frame_progress(rendered_frame: int, total_frames: int, interval: int = 30) -> bool:
+    """Return True every `interval` frames and on the final frame."""
+    if rendered_frame <= 0 or total_frames <= 0:
+        return False
+    return rendered_frame % interval == 0 or rendered_frame >= total_frames
+
+
+def format_frame_progress(rendered_frame: int, total_frames: int, elapsed_sec: float) -> str:
+    """Format a clean progress line for CI logs."""
+    safe_elapsed = max(0.001, float(elapsed_sec))
+    fps_rate = rendered_frame / safe_elapsed
+    return (
+        f"Frame {rendered_frame}/{total_frames} rendered... "
+        f"({safe_elapsed:.1f}s elapsed, {fps_rate:.2f} fps)"
+    )
+
+
 # ---------------------------------------------------------------------------
 # Blender 4.2 Scene Builder & Renderer
 # ---------------------------------------------------------------------------
@@ -343,29 +421,23 @@ def render_scene_in_blender(config_path: str = "blender/scene_config.json") -> N
     scene = bpy.context.scene
     collection = scene.collection
 
-    # 1. Configure Render Engine (CPU-Friendly EEVEE Next)
-    try:
-        scene.render.engine = "BLENDER_EEVEE_NEXT"
-    except Exception:
-        scene.render.engine = "BLENDER_EEVEE"
-
-    if hasattr(scene, "eevee"):
-        if hasattr(scene.eevee, "taa_render_samples"):
-            scene.eevee.taa_render_samples = 16
-        if hasattr(scene.eevee, "use_shadows"):
-            scene.eevee.use_shadows = True
-
     aspect = cfg.get("aspectRatio", "9:16")
     fps = int(cfg.get("fps", 30) or 30)
     duration = max(1.0, float(cfg.get("durationInSeconds", 15)))
     frame_end = max(1, int(round(duration * fps)))
+    width = 1920 if aspect == "16:9" else 1080
+    height = 1080 if aspect == "16:9" else 1920
+    raw_video_path = os.path.join(out_dir, "raw_video.mp4")
 
-    scene.render.resolution_x = 1920 if aspect == "16:9" else 1080
-    scene.render.resolution_y = 1080 if aspect == "16:9" else 1920
-    scene.render.resolution_percentage = 100
-    scene.render.fps = fps
-    scene.frame_start = 1
-    scene.frame_end = frame_end
+    # 1. Configure Render Engine (CPU-Optimized EEVEE Next) + Direct MP4 Output
+    configure_cpu_eevee_and_ffmpeg(
+        scene=scene,
+        width=width,
+        height=height,
+        fps=fps,
+        frame_end=frame_end,
+        raw_video_path=raw_video_path,
+    )
 
     # Filmic / AgX color management
     try:
@@ -376,15 +448,6 @@ def render_scene_in_blender(config_path: str = "blender/scene_config.json") -> N
         except Exception:
             pass
     scene.view_settings.exposure = 0.1
-
-    raw_video_path = os.path.join(out_dir, "raw_video.mp4")
-    scene.render.filepath = raw_video_path
-    scene.render.image_settings.file_format = "FFMPEG"
-    scene.render.ffmpeg.format = "MPEG4"
-    scene.render.ffmpeg.codec = "H264"
-    scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
-    scene.render.ffmpeg.ffmpeg_preset = "REALTIME"
-    scene.render.ffmpeg.audio_codec = "NONE"
 
     # 2. Configure World, Auto-Backgrounds & Optional HDRI
     env_cfg = cfg.get("environment") or {}
@@ -865,9 +928,27 @@ def render_scene_in_blender(config_path: str = "blender/scene_config.json") -> N
         cam_data.lens = compute_vertical_lens_mm(fov, cam_data.sensor_height)
         cam_data.keyframe_insert(data_path="lens", frame=frame)
 
-    # 6. Render Raw MP4
-    print(f"[INFO] Rendering {frame_end} frames ({scene.render.resolution_x}x{scene.render.resolution_y} @ {fps}fps) to {raw_video_path}...")
-    bpy.ops.render.render(animation=True)
+    # 6. Render Raw MP4 directly with progress logging every 30 frames
+    print(
+        f"[INFO] Rendering {frame_end} frames ({scene.render.resolution_x}x{scene.render.resolution_y} @ {fps}fps) "
+        f"with {scene.render.engine} (samples=12, raytracing=False) -> {raw_video_path}...",
+        flush=True,
+    )
+    render_state = {"count": 0, "start": time.monotonic()}
+
+    def _log_frame_progress(_scn: Any, *_args: Any) -> None:
+        render_state["count"] += 1
+        rendered = render_state["count"]
+        if should_log_frame_progress(rendered, frame_end, interval=30):
+            elapsed = time.monotonic() - render_state["start"]
+            print(format_frame_progress(rendered, frame_end, elapsed), flush=True)
+
+    bpy.app.handlers.render_post.append(_log_frame_progress)
+    try:
+        bpy.ops.render.render(animation=True)
+    finally:
+        if _log_frame_progress in bpy.app.handlers.render_post:
+            bpy.app.handlers.render_post.remove(_log_frame_progress)
 
     # 7. Generate ASS Subtitles + Telemetry HUD & Mux Audio via FFmpeg
     ass_path = os.path.join(out_dir, "overlays.ass")
