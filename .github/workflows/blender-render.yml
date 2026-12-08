@@ -14,13 +14,13 @@ jobs:
   blender-render:
     name: Headless Blender 4.2 EEVEE Render
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install headless OpenGL, Xvfb, FFmpeg, and DejaVu fonts
+      - name: Install headless OpenGL (Mesa software), Xvfb, FFmpeg, and DejaVu fonts
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
@@ -28,6 +28,7 @@ jobs:
             ffmpeg \
             fonts-dejavu-core \
             libgl1 \
+            libgl1-mesa-dri \
             libegl1 \
             libxi6 \
             libxrender1 \
@@ -48,19 +49,20 @@ jobs:
 
       - name: Download and extract Blender 4.2.3 LTS
         run: |
-          mkdir -p blender-cache ./blender
+          mkdir -p blender-cache blender-bin
           if [ ! -f blender-cache/blender-4.2.3-linux-x64.tar.xz ]; then
             curl -fL --retry 3 \
               -o blender-cache/blender-4.2.3-linux-x64.tar.xz \
               https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz
           fi
-          tar -xf blender-cache/blender-4.2.3-linux-x64.tar.xz -C ./blender --strip-components=1
-          ./blender/blender --version
+          tar -xf blender-cache/blender-4.2.3-linux-x64.tar.xz -C ./blender-bin --strip-components=1
+          sudo ln -sf "$PWD/blender-bin/blender" /usr/local/bin/blender
+          blender --version
 
       - name: Render 3D explainer video from blender/scene_config.json
         run: |
           mkdir -p out
-          xvfb-run -a ./blender/blender -b -P blender/render_from_config.py
+          LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.5 xvfb-run -a blender -b -P blender/render_from_config.py
           ls -lh out/final_blender_video.mp4
 
       - name: Upload final MP4 artifact
