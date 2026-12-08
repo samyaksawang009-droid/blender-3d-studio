@@ -1,0 +1,72 @@
+name: Render 3D Explainer MP4 (Blender 4.2 LTS)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "blender/**"
+      - "public/audio/**"
+      - "public/models/**"
+
+jobs:
+  blender-render:
+    name: Headless Blender 4.2 EEVEE Render
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install headless OpenGL, Xvfb, FFmpeg, and DejaVu fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            xvfb \
+            ffmpeg \
+            fonts-dejavu-core \
+            libgl1 \
+            libegl1 \
+            libxi6 \
+            libxrender1 \
+            libxxf86vm1 \
+            libxfixes3 \
+            libxkbcommon0 \
+            libsm6 \
+            libxrandr2 \
+            curl \
+            xz-utils
+
+      - name: Cache Blender 4.2.3 LTS archive
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: blender-cache/blender-4.2.3-linux-x64.tar.xz
+          key: blender-4.2.3-linux-x64-v1
+
+      - name: Download and extract Blender 4.2.3 LTS
+        run: |
+          mkdir -p blender-cache ./blender
+          if [ ! -f blender-cache/blender-4.2.3-linux-x64.tar.xz ]; then
+            curl -fL --retry 3 \
+              -o blender-cache/blender-4.2.3-linux-x64.tar.xz \
+              https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz
+          fi
+          tar -xf blender-cache/blender-4.2.3-linux-x64.tar.xz -C ./blender --strip-components=1
+          ./blender/blender --version
+
+      - name: Render 3D explainer video from blender/scene_config.json
+        run: |
+          mkdir -p out
+          xvfb-run -a ./blender/blender -b -P blender/render_from_config.py
+          ls -lh out/final_blender_video.mp4
+
+      - name: Upload final MP4 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-blender-explainer-video
+          path: out/final_blender_video.mp4
+          if-no-files-found: error
+          retention-days: 14
