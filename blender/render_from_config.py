@@ -374,10 +374,10 @@ def configure_cpu_eevee_and_ffmpeg(
     scene.render.ffmpeg.format = "MPEG4"
     scene.render.ffmpeg.codec = "H264"
     scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
-    scene.render.ffmpeg.ffmpeg_preset = "FAST"
+    scene.render.ffmpeg.ffmpeg_preset = "REALTIME"
     if hasattr(scene.render.ffmpeg, "gopsize"):
         scene.render.ffmpeg.gopsize = max(1, int(fps))
-    scene.render.ffmpeg.audio_codec = "NONE"
+    scene.render.ffmpeg.audio_codec = "AAC"
 
 
 def should_log_frame_progress(rendered_frame: int, total_frames: int, interval: int = 30) -> bool:
