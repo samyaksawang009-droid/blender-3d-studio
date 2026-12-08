@@ -1,0 +1,808 @@
+{
+  "stylePreset": "professor-of-how",
+  "aspectRatio": "9:16",
+  "fps": 30,
+  "durationInSeconds": 15,
+  "audioPath": "public/audio/vo.mp3",
+  "environment": {
+    "preset": "dark-studio",
+    "hdriUrl": "",
+    "fogDensity": 0.028,
+    "floorReflective": true,
+    "dofEnabled": false,
+    "focusDistance": 6.5
+  },
+  "hud": {
+    "enabled": true,
+    "title": "DEEP-SEA PRESSURE TELEMETRY",
+    "metrics": [
+      {
+        "label": "OCEAN DEPTH",
+        "startValue": 1200,
+        "endValue": 3800,
+        "unit": "m"
+      },
+      {
+        "label": "PRESSURE",
+        "startValue": 120,
+        "endValue": 382,
+        "unit": "ATM"
+      },
+      {
+        "label": "HULL STRESS",
+        "startValue": 32,
+        "endValue": 99,
+        "unit": "%"
+      }
+    ]
+  },
+  "objects": [
+    {
+      "id": "sub-hull",
+      "name": "Submarine Pressure Hull",
+      "type": "cylinder",
+      "material": {
+        "color": "#5b7c99",
+        "roughness": 0.28,
+        "metalness": 0.82,
+        "emissionColor": "#0ea5e9",
+        "emissionStrength": 0.18,
+        "opacity": 0.42
+      },
+      "keyframes": [
+        {
+          "time": 0,
+          "position": [
+            0,
+            1.55,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            1.5708
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "opacity": 0.42
+        },
+        {
+          "time": 3.5,
+          "position": [
+            0,
+            1.55,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            1.5708
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "opacity": 0.26
+        },
+        {
+          "time": 11.5,
+          "position": [
+            0,
+            1.55,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            1.5708
+          ],
+          "scale": [
+            0.97,
+            0.99,
+            0.97
+          ],
+          "opacity": 0.22
+        },
+        {
+          "time": 13.5,
+          "position": [
+            0,
+            1.55,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            1.5708
+          ],
+          "scale": [
+            0.88,
+            0.94,
+            0.88
+          ],
+          "opacity": 0.18
+        },
+        {
+          "time": 15,
+          "position": [
+            0,
+            1.55,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            1.5708
+          ],
+          "scale": [
+            0.96,
+            0.98,
+            0.96
+          ],
+          "opacity": 0.36
+        }
+      ],
+      "visible": true
+    },
+    {
+      "id": "reactor-core",
+      "name": "Internal Pressure Core",
+      "type": "sphere",
+      "material": {
+        "color": "#ef4444",
+        "roughness": 0.2,
+        "metalness": 0.25,
+        "emissionColor": "#ff1e1e",
+        "emissionStrength": 3,
+        "opacity": 1
+      },
+      "keyframes": [
+        {
+          "time": 0,
+          "position": [
+            0,
+            1.55,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.68,
+            0.68,
+            0.68
+          ],
+          "opacity": 1
+        },
+        {
+          "time": 4.5,
+          "position": [
+            0,
+            1.55,
+            0
+          ],
+          "rotation": [
+            0,
+            1.5708,
+            0
+          ],
+          "scale": [
+            0.76,
+            0.76,
+            0.76
+          ],
+          "opacity": 1
+        },
+        {
+          "time": 9.5,
+          "position": [
+            0,
+            1.55,
+            0
+          ],
+          "rotation": [
+            0,
+            3.1416,
+            0
+          ],
+          "scale": [
+            0.84,
+            0.84,
+            0.84
+          ],
+          "opacity": 1
+        },
+        {
+          "time": 12.8,
+          "position": [
+            0,
+            1.55,
+            0
+          ],
+          "rotation": [
+            0,
+            4.7124,
+            0
+          ],
+          "scale": [
+            0.92,
+            0.92,
+            0.92
+          ],
+          "opacity": 1
+        },
+        {
+          "time": 15,
+          "position": [
+            0,
+            1.55,
+            0
+          ],
+          "rotation": [
+            0,
+            6.2832,
+            0
+          ],
+          "scale": [
+            0.72,
+            0.72,
+            0.72
+          ],
+          "opacity": 1
+        }
+      ],
+      "visible": true
+    },
+    {
+      "id": "bulkhead-ring",
+      "name": "Titanium Bulkhead Ring",
+      "type": "torus",
+      "material": {
+        "color": "#94a3b8",
+        "roughness": 0.25,
+        "metalness": 0.9,
+        "emissionColor": "#38bdf8",
+        "emissionStrength": 0.25,
+        "opacity": 0.95
+      },
+      "keyframes": [
+        {
+          "time": 0,
+          "position": [
+            0,
+            1.55,
+            0
+          ],
+          "rotation": [
+            0,
+            1.5708,
+            0
+          ],
+          "scale": [
+            0.95,
+            0.95,
+            0.95
+          ],
+          "opacity": 0.95
+        },
+        {
+          "time": 12.5,
+          "position": [
+            0,
+            1.55,
+            0
+          ],
+          "rotation": [
+            0,
+            1.5708,
+            0
+          ],
+          "scale": [
+            0.9,
+            0.9,
+            0.9
+          ],
+          "opacity": 0.95
+        },
+        {
+          "time": 15,
+          "position": [
+            0,
+            1.55,
+            0
+          ],
+          "rotation": [
+            0,
+            1.5708,
+            0
+          ],
+          "scale": [
+            0.95,
+            0.95,
+            0.95
+          ],
+          "opacity": 0.95
+        }
+      ],
+      "visible": true
+    },
+    {
+      "id": "pressure-arrow-top",
+      "name": "Force Arrow — Top Load",
+      "type": "arrow",
+      "material": {
+        "color": "#f59e0b",
+        "roughness": 0.25,
+        "metalness": 0.4,
+        "emissionColor": "#ff6a00",
+        "emissionStrength": 1.8,
+        "opacity": 1
+      },
+      "keyframes": [
+        {
+          "time": 0,
+          "position": [
+            0,
+            3.65,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            3.1416
+          ],
+          "scale": [
+            0.9,
+            0.95,
+            0.9
+          ],
+          "opacity": 1
+        },
+        {
+          "time": 6,
+          "position": [
+            0,
+            3.2,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            3.1416
+          ],
+          "scale": [
+            1.05,
+            1.1,
+            1.05
+          ],
+          "opacity": 1
+        },
+        {
+          "time": 12.5,
+          "position": [
+            0,
+            2.75,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            3.1416
+          ],
+          "scale": [
+            1.18,
+            1.25,
+            1.18
+          ],
+          "opacity": 1
+        },
+        {
+          "time": 15,
+          "position": [
+            0,
+            3.35,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            3.1416
+          ],
+          "scale": [
+            0.95,
+            1,
+            0.95
+          ],
+          "opacity": 1
+        }
+      ],
+      "visible": true
+    },
+    {
+      "id": "pressure-arrow-front",
+      "name": "Force Arrow — Starboard",
+      "type": "arrow",
+      "material": {
+        "color": "#f97316",
+        "roughness": 0.25,
+        "metalness": 0.4,
+        "emissionColor": "#ef4444",
+        "emissionStrength": 1.9,
+        "opacity": 1
+      },
+      "keyframes": [
+        {
+          "time": 0,
+          "position": [
+            0.45,
+            1.55,
+            2.65
+          ],
+          "rotation": [
+            -1.5708,
+            0,
+            0
+          ],
+          "scale": [
+            0.9,
+            0.95,
+            0.9
+          ],
+          "opacity": 1
+        },
+        {
+          "time": 6,
+          "position": [
+            0.45,
+            1.55,
+            2.15
+          ],
+          "rotation": [
+            -1.5708,
+            0,
+            0
+          ],
+          "scale": [
+            1.05,
+            1.1,
+            1.05
+          ],
+          "opacity": 1
+        },
+        {
+          "time": 12.5,
+          "position": [
+            0.45,
+            1.55,
+            1.65
+          ],
+          "rotation": [
+            -1.5708,
+            0,
+            0
+          ],
+          "scale": [
+            1.2,
+            1.25,
+            1.2
+          ],
+          "opacity": 1
+        },
+        {
+          "time": 15,
+          "position": [
+            0.45,
+            1.55,
+            2.35
+          ],
+          "rotation": [
+            -1.5708,
+            0,
+            0
+          ],
+          "scale": [
+            0.95,
+            1,
+            0.95
+          ],
+          "opacity": 1
+        }
+      ],
+      "visible": true
+    },
+    {
+      "id": "pressure-arrow-back",
+      "name": "Force Arrow — Port",
+      "type": "arrow",
+      "material": {
+        "color": "#f97316",
+        "roughness": 0.25,
+        "metalness": 0.4,
+        "emissionColor": "#ef4444",
+        "emissionStrength": 1.9,
+        "opacity": 1
+      },
+      "keyframes": [
+        {
+          "time": 0,
+          "position": [
+            -0.45,
+            1.55,
+            -2.65
+          ],
+          "rotation": [
+            1.5708,
+            0,
+            0
+          ],
+          "scale": [
+            0.9,
+            0.95,
+            0.9
+          ],
+          "opacity": 1
+        },
+        {
+          "time": 6,
+          "position": [
+            -0.45,
+            1.55,
+            -2.15
+          ],
+          "rotation": [
+            1.5708,
+            0,
+            0
+          ],
+          "scale": [
+            1.05,
+            1.1,
+            1.05
+          ],
+          "opacity": 1
+        },
+        {
+          "time": 12.5,
+          "position": [
+            -0.45,
+            1.55,
+            -1.65
+          ],
+          "rotation": [
+            1.5708,
+            0,
+            0
+          ],
+          "scale": [
+            1.2,
+            1.25,
+            1.2
+          ],
+          "opacity": 1
+        },
+        {
+          "time": 15,
+          "position": [
+            -0.45,
+            1.55,
+            -2.35
+          ],
+          "rotation": [
+            1.5708,
+            0,
+            0
+          ],
+          "scale": [
+            0.95,
+            1,
+            0.95
+          ],
+          "opacity": 1
+        }
+      ],
+      "visible": true
+    },
+    {
+      "id": "shock-ripple-1",
+      "name": "Red Force Ripple — Floor",
+      "type": "ripple",
+      "material": {
+        "color": "#ef4444",
+        "roughness": 0.2,
+        "metalness": 0.2,
+        "emissionColor": "#ff1e38",
+        "emissionStrength": 2.2,
+        "opacity": 0.85
+      },
+      "keyframes": [
+        {
+          "time": 0,
+          "position": [
+            0,
+            0.08,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1.2,
+            1,
+            1.2
+          ],
+          "opacity": 0.72
+        },
+        {
+          "time": 7.5,
+          "position": [
+            0,
+            0.08,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1.85,
+            1,
+            1.85
+          ],
+          "opacity": 0.9
+        },
+        {
+          "time": 13,
+          "position": [
+            0,
+            0.08,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            2.4,
+            1,
+            2.4
+          ],
+          "opacity": 0.95
+        },
+        {
+          "time": 15,
+          "position": [
+            0,
+            0.08,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1.4,
+            1,
+            1.4
+          ],
+          "opacity": 0.75
+        }
+      ],
+      "visible": true
+    }
+  ],
+  "cameraKeyframes": [
+    {
+      "time": 0,
+      "position": [
+        4.9,
+        3.1,
+        6.2
+      ],
+      "target": [
+        0,
+        1.55,
+        0
+      ],
+      "fov": 42
+    },
+    {
+      "time": 4.2,
+      "position": [
+        3.2,
+        2.55,
+        5.1
+      ],
+      "target": [
+        0,
+        1.55,
+        0
+      ],
+      "fov": 38
+    },
+    {
+      "time": 8.8,
+      "position": [
+        -3.1,
+        2.45,
+        4.9
+      ],
+      "target": [
+        0,
+        1.55,
+        0
+      ],
+      "fov": 36
+    },
+    {
+      "time": 12.6,
+      "position": [
+        1.9,
+        2.05,
+        4
+      ],
+      "target": [
+        0,
+        1.55,
+        0
+      ],
+      "fov": 32
+    },
+    {
+      "time": 15,
+      "position": [
+        4.5,
+        2.95,
+        5.9
+      ],
+      "target": [
+        0,
+        1.55,
+        0
+      ],
+      "fov": 41
+    }
+  ],
+  "subtitles": [
+    {
+      "start": 0,
+      "end": 3.2,
+      "text": "Samundar ke 3,800 METER neeche, pressure unimaginable hota hai.",
+      "highlightWord": "3,800 METER"
+    },
+    {
+      "start": 3.2,
+      "end": 6.4,
+      "text": "X-RAY cutaway mein dekho, titanium hull par kya beet rahi hai.",
+      "highlightWord": "X-RAY"
+    },
+    {
+      "start": 6.4,
+      "end": 9.8,
+      "text": "Har inch par 400 ATM ka crushing force andar dhakel raha hai.",
+      "highlightWord": "400 ATM"
+    },
+    {
+      "start": 9.8,
+      "end": 12.6,
+      "text": "Core tak extreme PRESSURE pahunchte hi hull yield karne lagta hai.",
+      "highlightWord": "PRESSURE"
+    },
+    {
+      "start": 12.6,
+      "end": 15,
+      "text": "Sirf 20 milliseconds mein poora hull andar IMPLODE ho jata hai!",
+      "highlightWord": "IMPLODE"
+    }
+  ]
+}
